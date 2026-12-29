@@ -74,12 +74,9 @@ export default function App() {
       <Landscape station={station} motion={!reduced && prefs.motion} />
       <div className="interface" inert={immersive}>
         <header className="topbar">
-          <button
-            className="brand-button"
-            aria-label="关于立方电台与快捷键"
-            onClick={() => setPanel('about')}
-          >
+          <button className="brand-button" onClick={() => setPanel('about')}>
             <Brand />
+            <span className="sr-only">关于立方电台与快捷键</span>
           </button>
           <nav aria-label="电台工具">
             <button onClick={() => setPanel('library')} aria-label="频道列表" className="tool">
@@ -92,7 +89,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setPanel('timer')}
-              aria-label="专注计时"
+              aria-label={timer.started ? '专注计时 ' + clock(timer.remaining) : '专注计时'}
               className={'tool timer-tool' + (timer.started ? ' running' : '')}
             >
               <Timer />
@@ -166,7 +163,7 @@ export default function App() {
         </div>
 
         <footer className="player" aria-label="曲目和进度">
-          <button className="details" aria-label="查看曲目列表" onClick={() => setPanel('library')}>
+          <button className="details" onClick={() => setPanel('library')}>
             <span className={'disc ' + (live ? 'spinning' : '')}>
               <img src={coverUrl(station.id)} alt="" />
             </span>
@@ -176,6 +173,7 @@ export default function App() {
                 <AudioLines size={15} /> LIFANG FM
               </small>
             </span>
+            <span className="sr-only">查看曲目列表</span>
           </button>
           <Waveform station={station} />
           <div className="settings">
@@ -211,7 +209,7 @@ export default function App() {
       {panel && (
         <Panel name={panel} close={close}>
           {panel === 'library' && <Library close={close} />}
-          {panel === 'mixer' && <MixPanel station={station} />}
+          {panel === 'mixer' && <MixPanel key={station.id} station={station} />}
           {panel === 'timer' && <TimerPanel timer={timer} />}
           {panel === 'share' && <Postcard station={station} />}
           {panel === 'about' && <About reduced={reduced} />}

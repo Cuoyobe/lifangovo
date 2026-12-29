@@ -97,7 +97,6 @@ export function Library({ close }: { close: () => void }) {
             <div key={s.id} className={'station-card ' + (station.id === s.id ? 'selected' : '')}>
               <button
                 className="station-select"
-                aria-label={'收听' + s.name}
                 onClick={() => {
                   radio.select(s, true)
                   close()
@@ -112,7 +111,10 @@ export function Library({ close }: { close: () => void }) {
                   )}
                 </span>
                 <span className="station-label">
-                  <strong>{s.name}</strong>
+                  <strong>
+                    <span className="sr-only">收听</span>
+                    {s.name}
+                  </strong>
                   <small>
                     {s.genre} <span>/</span> {clock(s.duration)}
                   </small>

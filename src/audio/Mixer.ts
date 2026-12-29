@@ -17,6 +17,7 @@ export class Mixer {
 
   constructor(element: HTMLAudioElement, onError: (layer: Layer) => void) {
     this.onError = onError
+    this.master.gain.value = 0
     const compressor = this.context.createDynamicsCompressor()
     compressor.threshold.value = -6
     compressor.knee.value = 5
@@ -50,8 +51,16 @@ export class Mixer {
         layer.load = undefined
         if (layer.source) {
           const old = layer.source
+          const tail = layer.gain
           old.stop(this.context.currentTime + 0.32)
-          old.onended = () => old.disconnect()
+          old.onended = () => {
+            old.disconnect()
+            tail.disconnect()
+          }
+          // Keep the fading source on its own gain when the user quickly unmutes.
+          layer.gain = this.context.createGain()
+          layer.gain.gain.value = 0
+          layer.gain.connect(this.master)
           layer.source = undefined
         }
       }
@@ -84,5 +93,52 @@ export class Mixer {
   close() {
     for (const layer of this.effects.values()) layer.load?.abort()
     void this.context.close()
+  }
+}
+
+// Some browsers decode MP3 but expose no Web Audio API. Keep the ambience
+// controls usable there, with native looping instead of decoded audio buffers.
+export class ElementMixer {
+  private music: HTMLAudioElement
+  private effects = new Map<Layer, HTMLAudioElement>()
+  private onError: (layer: Layer) => void
+
+  constructor(music: HTMLAudioElement, onError: (layer: Layer) => void) {
+    this.music = music
+    this.onError = onError
+  }
+
+  setMix(mix: Mix, volume: number, playing: boolean) {
+    this.music.volume = (volume * mix.music) / 10000
+    this.music.muted = volume === 0 || mix.music === 0
+    for (const id of layers) {
+      let sound = this.effects.get(id)
+      if (!playing || mix[id] === 0) {
+        sound?.pause()
+        continue
+      }
+      if (!sound || sound.error) {
+        sound = new Audio('/audio/' + id + '.mp3')
+        sound.loop = true
+        this.effects.set(id, sound)
+      }
+      sound.volume = (volume * mix[id]) / 10000
+      sound.muted = volume === 0
+      if (sound.paused) {
+        void sound.play().catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === 'AbortError') return
+          this.onError(id)
+        })
+      }
+    }
+  }
+
+  close() {
+    for (const sound of this.effects.values()) {
+      sound.pause()
+      sound.removeAttribute('src')
+      sound.load()
+    }
+    this.effects.clear()
   }
 }

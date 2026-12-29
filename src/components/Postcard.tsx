@@ -58,7 +58,9 @@ async function drawCard(canvas: HTMLCanvasElement, station: Station, message: st
   c.strokeRect(32, 32, canvas.width - 64, canvas.height - 64)
 }
 
-export function Postcard({ station }: { station: Station }) {
+export function Postcard({ station: initialStation }: { station: Station }) {
+  // A track can end while someone is writing. Keep the artwork and its link together.
+  const [station] = useState(initialStation)
   const ref = useRef<HTMLCanvasElement>(null)
   const [note, setNote] = useState('')
   const [ready, setReady] = useState(false)

@@ -15,6 +15,14 @@
   font-display: swap;
   src: url('/fonts/aurore.woff2') format('woff2');
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 :root {
   color-scheme: dark;
   font-family: 'Outfit Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;

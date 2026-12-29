@@ -43,14 +43,16 @@ export function useControls() {
       )
         return
       const target = e.target
-      if (
-        target instanceof HTMLElement &&
-        target.closest(
-          'input,textarea,select,button:focus-visible,a:focus-visible,[contenteditable]',
-        )
-      )
-        return
       const code = e.key.toLowerCase()
+      if (code === 'escape') {
+        setImmersive(false)
+        return
+      }
+      if (target instanceof HTMLElement) {
+        if (target.closest('textarea,select,input:not([type="range"]),[contenteditable]')) return
+        if (target.matches('input[type="range"]') && code.startsWith('arrow')) return
+        if (code === ' ' && target.closest('button:focus-visible,a:focus-visible')) return
+      }
       if (code === ' ') {
         e.preventDefault()
         radio.toggle()
@@ -62,7 +64,6 @@ export function useControls() {
       if (code === 'm') radio.mute()
       if (code === 'l') radio.favorite(radio.getSnapshot().station.id)
       if (code === 'h') setImmersive((h) => !h)
-      if (code === 'escape') setImmersive(false)
       if (code === 't') setPanel('timer')
       if (code === 's') setPanel('mixer')
       if (code === '?') setPanel('about')

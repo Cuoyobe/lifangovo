@@ -6,7 +6,7 @@ import {
   type Preferences,
 } from '../preferences'
 import { coverUrl, type Station, type StationId, type Mix } from '../stations'
-import { Mixer } from './Mixer'
+import { Mixer, ElementMixer } from './Mixer'
 
 type Playback = 'paused' | 'loading' | 'playing'
 type Snapshot = {
@@ -29,7 +29,7 @@ export class Radio {
   private listeners = new Set<Listener>()
   private ticks = new Set<Listener>()
   private audio = new Audio()
-  private mixer?: Mixer
+  private mixer?: Mixer | ElementMixer
   private position = 0
   private current?: StationId
   private attempt = 0
@@ -56,6 +56,16 @@ export class Radio {
     })
     this.audio.addEventListener('pause', () => {
       if (this.audio.paused && !this.audio.ended && this.state.status === 'playing') this.pause()
+    })
+    this.audio.addEventListener('error', () => {
+      if (
+        this.audio.error &&
+        this.current === this.state.station.id &&
+        this.state.status !== 'paused'
+      ) {
+        this.pause()
+        this.notify('音乐暂时无法播放，请检查网络后重试')
+      }
     })
     window.addEventListener('hashchange', this.route)
     this.setMetadata()
@@ -102,8 +112,9 @@ export class Radio {
     const { status, prefs, station, muted } = this.state
     const mix = prefs.mixes[station.id]
     const volume = muted ? 0 : prefs.volume
-    if (this.mixer) this.mixer.setMix(mix, volume, status === 'playing')
-    else this.audio.volume = (volume * mix.music) / 10000
+    const active =
+      status === 'playing' || (status === 'loading' && this.mixer instanceof ElementMixer)
+    this.mixer?.setMix(mix, volume, active)
   }
   setVolume = (volume: number) => {
     this.update({ muted: false })
@@ -138,26 +149,26 @@ export class Radio {
   }
   toggleMotion = () => this.changePrefs({ motion: !this.state.prefs.motion })
   play = () => {
-    if (this.state.status === 'loading') return
+    if (this.state.status === 'loading' || !this.audio.paused) return
     const ticket = ++this.attempt
     const { station } = this.state
     if (this.current !== station.id || this.audio.error) {
       this.current = station.id
       this.audio.src = '/audio/' + station.id + '.mp3'
     }
-    if (!this.mixer && window.AudioContext) {
+    if (!this.mixer) {
+      const onError = () => this.notify('一条环境声加载失败，请重新打开该声道')
       try {
-        this.mixer = new Mixer(this.audio, () =>
-          this.notify('一条环境声加载失败，请重新打开该声道'),
-        )
-        this.audio.volume = 1
+        this.mixer = window.AudioContext
+          ? new Mixer(this.audio, onError)
+          : new ElementMixer(this.audio, onError)
       } catch {
-        this.notify('当前浏览器仅支持音乐播放')
+        this.mixer = new ElementMixer(this.audio, onError)
       }
     }
     this.update({ status: 'loading' })
     this.levels()
-    const resume = this.mixer?.context.resume()
+    const resume = this.mixer instanceof Mixer ? this.mixer.context.resume() : undefined
     // Start inside the original gesture so mobile browsers allow audio.
     void Promise.all([this.audio.play(), resume])
       .then(() => {

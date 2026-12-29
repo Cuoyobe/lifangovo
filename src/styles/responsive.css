@@ -662,6 +662,53 @@
     top: 48%;
   }
 }
+/* On small, almost square devices the player occupies two rows. */
+@media (max-width: 700px) and (orientation: landscape) and (min-height: 541px) {
+  .scenes {
+    bottom: calc(var(--floor) + 110px);
+    right: auto;
+    gap: 14px;
+  }
+  .feature {
+    top: 41%;
+  }
+}
+@media (min-width: 701px) and (max-aspect-ratio: 11/10) and (max-height: 860px) {
+  .feature {
+    top: 46%;
+  }
+  .app {
+    --hero: min(9.2vw, 10.5vh);
+  }
+}
+@media (max-height: 549px) and (orientation: portrait) {
+  .app {
+    min-height: 310px;
+    --floor: 12px;
+    --hero: min(13vw, 10vh);
+  }
+  .topbar {
+    top: 5px;
+  }
+  .feature {
+    bottom: calc(var(--floor) + 98px);
+  }
+  .scenes {
+    display: none;
+  }
+  .transport {
+    margin-top: 10px;
+  }
+  .scene-type p {
+    font-size: 12px;
+  }
+}
+@media (max-height: 390px) and (orientation: portrait) {
+  .kicker,
+  .scene-type p {
+    display: none;
+  }
+}
 @media (hover: none) {
   [data-tip]::after {
     display: none;
