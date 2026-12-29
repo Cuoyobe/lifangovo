@@ -1,6 +1,22 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+test('social previews follow the deployment domain and use the bundled image', async ({ page }) => {
+  await page.goto('/')
+  const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  const origin = domain ? `https://${domain}` : ''
+  const url = page.locator('meta[property="og:url"]')
+  if (origin) await expect(url).toHaveAttribute('content', `${origin}/`)
+  else await expect(url).toHaveCount(0)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    `${origin}/share.jpg`,
+  )
+  const image = await page.request.get('/share.jpg')
+  expect(image.ok()).toBe(true)
+  expect(image.headers()['content-type']).toBe('image/jpeg')
+})
+
 test('clipboard link excludes private note and card downloads as PNG', async ({
   page,
   context,

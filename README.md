@@ -1,20 +1,18 @@
 # LIFANG FM · 立方电台
 
-[打开在线电台](https://lifangovo.vercel.app/) · [直接听霓虹夜雨](https://lifangovo.vercel.app/#rain) · [坐上星河列车](https://lifangovo.vercel.app/#train)
-
 一座用插画和声音记录旅行的小电台。按下播放，听一首曲子，也可以调低音乐，只留下窗外的雨声。
 
 ![落日海岸频道与播放器](docs/radio.webp)
 
 ## 五个频道
 
-| 频道                                             | 曲目               | 时长 | 默认环境声 |
-| ------------------------------------------------ | ------------------ | ---: | ---------- |
-| [落日海岸](https://lifangovo.vercel.app/#coast)  | Tangerine Tide     | 2:06 | 海浪       |
-| [霓虹夜雨](https://lifangovo.vercel.app/#rain)   | Window Seat        | 2:16 | 雨声       |
-| [云上旷野](https://lifangovo.vercel.app/#meadow) | Daydream in Green  | 2:06 | 纯音乐     |
-| [极光雪境](https://lifangovo.vercel.app/#snow)   | Embers in the Snow | 2:22 | 壁炉       |
-| [星河列车](https://lifangovo.vercel.app/#train)  | After Midnight     | 2:24 | 列车       |
+| 频道                                  | 曲目                                         | 时长 | 默认环境声 |
+| ------------------------------------- | -------------------------------------------- | ---: | ---------- |
+| [落日海岸](public/scenes/coast.webp)  | [Tangerine Tide](public/audio/coast.mp3)     | 2:06 | 海浪       |
+| [霓虹夜雨](public/scenes/rain.webp)   | [Window Seat](public/audio/rain.mp3)         | 2:16 | 雨声       |
+| [云上旷野](public/scenes/meadow.webp) | [Daydream in Green](public/audio/meadow.mp3) | 2:06 | 纯音乐     |
+| [极光雪境](public/scenes/snow.webp)   | [Embers in the Snow](public/audio/snow.mp3)  | 2:22 | 壁炉       |
+| [星河列车](public/scenes/train.webp)  | [After Midnight](public/audio/train.mp3)     | 2:24 | 列车       |
 
 频率是虚构的场景设定。音乐总长 11 分 14 秒，支持列表循环、单曲循环和随机播放。
 
@@ -65,7 +63,9 @@ npm run test:e2e
 | Output Directory | `dist`          |
 | 环境变量         | 无              |
 
-所有字体、图片和音频随站点一起发布。分享地址使用 URL 片段，直接访问或刷新频道无需额外的路由重写。更换域名时，更新 `index.html` 中的 Open Graph 地址和本页链接。
+所有字体、图片和音频随站点一起发布。频道链接使用当前网站的域名和 URL 片段（如 `/#rain`），直接访问或刷新频道无需额外的路由重写。
+
+构建时，Vite 从 Vercel 提供的 [`VERCEL_PROJECT_PRODUCTION_URL`](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_project_production_url) 生成分享预览地址。若未提供该变量，预览图使用本站的 `/share.jpg`。更换域名后重新构建即可，无需修改源码。
 
 ## 代码与素材
 
