@@ -1,0 +1,8 @@
+dist
+node_modules
+public
+package-lock.json
+src/audio/waveforms.json
+playwright-report
+test-results
+coverage
