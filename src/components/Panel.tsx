@@ -351,6 +351,7 @@ export function About({ reduced }: { reduced: boolean }) {
         ))}
       </dl>
       <p className="hint">插画、配乐及环境声由 AI 辅助创作。频道频率为虚构设定。</p>
+      <a href="/">去创造我的星球 ↗</a>
       <a href="https://github.com/Cuoyobe/lifangovo" target="_blank" rel="noopener noreferrer">
         在 GitHub 上查看项目 ↗
       </a>

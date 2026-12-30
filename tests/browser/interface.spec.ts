@@ -22,7 +22,7 @@ test('clipboard link excludes private note and card downloads as PNG', async ({
   context,
 }) => {
   await context.grantPermissions(['clipboard-write', 'clipboard-read'])
-  await page.goto('/#snow')
+  await page.goto('/radio.html#snow')
   await page.getByRole('button', { name: '分享明信片' }).click()
   await page.getByRole('textbox').fill('冬日散步')
   await page.getByRole('button', { name: '复制频道链接' }).click()
@@ -38,7 +38,7 @@ test('clipboard link excludes private note and card downloads as PNG', async ({
 
 test('keyboard, deep links, motion settings and immersive mode work', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/#rain')
+  await page.goto('/radio.html#rain')
   await expect(page.locator('h1')).toHaveText('霓虹夜雨')
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('h1')).toHaveText('云上旷野')
@@ -58,7 +58,7 @@ test('storage denial does not prevent playback', async ({ page }) => {
       },
     }),
   )
-  await page.goto('/')
+  await page.goto('/radio.html')
   await page.getByRole('button', { name: '收藏频道' }).click()
   await expect(page.getByRole('button', { name: '取消收藏' })).toBeVisible()
   await page.getByRole('button', { name: '播放', exact: true }).click()
@@ -66,7 +66,7 @@ test('storage denial does not prevent playback', async ({ page }) => {
 })
 
 test('the page and dialogs do not have serious accessibility violations', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/radio.html')
   for (const action of [
     null,
     '频道列表',
@@ -89,7 +89,7 @@ test('the page and dialogs do not have serious accessibility violations', async 
 })
 
 test('player and duration fit narrow and wide screens', async ({ page }) => {
-  await page.goto('/#train')
+  await page.goto('/radio.html#train')
   await page.evaluate(() => document.fonts.ready)
   for (const [width, height] of [
     [320, 568],

@@ -1,7 +1,7 @@
 {
-  "name": "lifang-fm",
+  "name": "lifangovo",
   "version": "1.0.0",
-  "description": "An illustrated soundscape radio with original instrumentals, an ambience mixer and a focus timer.",
+  "description": "Create a personal planet, visualize local music, and turn two names into a binary star card.",
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",

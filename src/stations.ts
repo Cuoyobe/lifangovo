@@ -94,7 +94,7 @@ export function findStation(id: string) {
   return stations.find((station) => station.id === id)
 }
 export function stationLink(id: StationId) {
-  const link = new URL('/', location.origin)
+  const link = new URL('/radio.html', location.origin)
   link.hash = id
   return link.href
 }

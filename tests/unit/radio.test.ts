@@ -6,14 +6,14 @@ import waves from '../../src/audio/waveforms.json'
 
 describe('station catalog', () => {
   it('resolves all production entry points', () => {
-    const html = readFileSync('index.html', 'utf-8')
-    expect(html).toContain('/src/main.tsx')
+    const html = readFileSync('radio.html', 'utf-8')
+    expect(html).toContain('/src/radio.tsx')
     for (const path of [
-      '/src/main.tsx',
+      '/src/radio.tsx',
       '/src/App.tsx',
-      '/public/favicon.svg',
-      '/public/share.jpg',
-      '/public/touch-icon.png',
+      '/public/radio.svg',
+      '/public/radio-share.jpg',
+      '/public/radio-touch.png',
     ]) {
       expect(existsSync('.' + path), path).toBe(true)
     }

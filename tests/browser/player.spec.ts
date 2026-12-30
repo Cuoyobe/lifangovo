@@ -18,7 +18,7 @@ test('HTML audio fallback plays ambient loops and pauses them alongside the song
       return nativePlay.call(this)
     }
   })
-  await page.goto('/')
+  await page.goto('/radio.html')
   await button(page, '播放').click()
   const loop = page.locator('audio[data-test-loop]')
   await expect
@@ -30,7 +30,7 @@ test('HTML audio fallback plays ambient loops and pauses them alongside the song
 })
 
 test('a timer paused in its first second can resume or reset', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/radio.html')
   await button(page, '专注计时').click()
   await button(page, '开始专注').click()
   await button(page, '暂停计时').click()
@@ -44,7 +44,7 @@ test('music is opt-in, seekable, and follows the current station', async ({ page
   page.on('request', (r) => {
     if (r.url().includes('/audio/')) requests.push(r.url())
   })
-  await page.goto('/')
+  await page.goto('/radio.html')
   await expect(page.locator('h1')).toHaveText('落日海岸')
   expect(requests).toHaveLength(0)
   const slider = page.getByRole('slider', { name: '播放进度' })
@@ -67,7 +67,7 @@ test('music is opt-in, seekable, and follows the current station', async ({ page
 })
 
 test('a track finishing loops or moves to the next station as selected', async ({ page }) => {
-  await page.goto('/#train')
+  await page.goto('/radio.html#train')
   await button(page, '播放').click()
   const seek = page.getByRole('slider', { name: '播放进度' })
   await expect(button(page, '暂停')).toBeVisible()
@@ -82,7 +82,7 @@ test('a track finishing loops or moves to the next station as selected', async (
 })
 
 test('mix settings, favorites and mute behave independently', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/radio.html')
   await button(page, '收藏频道').click()
   await button(page, '氛围混音').click()
   const wave = page.getByRole('slider', { name: '海浪音量' })
@@ -114,7 +114,7 @@ test('mix settings, favorites and mute behave independently', async ({ page }) =
 
 test('timer survives closing the panel and pauses playback on expiry', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/')
+  await page.goto('/radio.html')
   await button(page, '专注计时').click()
   await button(page, '自定义').click()
   await page.getByRole('spinbutton').fill('0')
@@ -137,7 +137,7 @@ test('timer survives closing the panel and pauses playback on expiry', async ({ 
 
 test('rapid switches and unavailable audio can be recovered without a reload', async ({ page }) => {
   await page.route('**/audio/coast.mp3', (route) => route.abort('failed'))
-  await page.goto('/')
+  await page.goto('/radio.html')
   await button(page, '播放').click()
   await expect(page.getByRole('status')).toContainText('无法播放')
   await page.unroute('**/audio/coast.mp3')
